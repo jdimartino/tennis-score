@@ -42,7 +42,7 @@ export default function Live() {
       <div className="px-5 pt-5 pb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>sports_tennis</span>
-          <span className="lexend text-sm font-black text-white tracking-tight">JDMRules</span>
+          <span className="lexend text-sm font-black text-white tracking-tight">Tennis Score JDM</span>
         </div>
         {isLive ? (
           <div className="flex items-center gap-1.5 bg-error/15 border border-error/30 rounded-full px-3 py-1">
@@ -135,7 +135,7 @@ export default function Live() {
 
         {/* Footer */}
         <p className="text-center text-on-surface-variant/30 text-[10px] mt-2">
-          Actualización en tiempo real · JDMRules
+          Actualización en tiempo real · Tennis Score JDM
         </p>
       </main>
     </div>

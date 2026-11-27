@@ -9,8 +9,8 @@ export function Header() {
             <span className="lexend text-primary font-bold text-[10px]">JDM</span>
           </div>
           <div>
-            <h1 className="lexend text-xl font-extrabold tracking-tight text-white leading-none">
-              JDMRules
+            <h1 className="lexend text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">
+              Tennis Score JDM
             </h1>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1 h-1 rounded-full bg-primary animate-pulse"></span>

@@ -1,0 +1,16 @@
+{
+  "name": "Tennis Score JDM",
+  "short_name": "Tennis Score JDM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030e20",
+  "theme_color": "#030e20",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
