@@ -72,18 +72,18 @@ export default function Live() {
           <p className="lexend text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3 text-center">
             Marcador de Jornada
           </p>
-          <div className="flex items-center justify-center gap-6">
-            <div className="flex flex-col items-center gap-1 flex-1">
-              <span className="lexend text-5xl font-black text-team">{myWins}</span>
-              <span className="lexend text-xs font-bold text-on-surface truncate max-w-full text-center">{myTeam.name}</span>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
+            <div className="flex flex-col items-center gap-1 min-w-0">
+              <span className="lexend text-5xl font-black text-team leading-none">{myWins}</span>
+              <span className="lexend text-[11px] sm:text-xs font-bold text-on-surface break-words leading-tight text-center mt-1">{myTeam.name}</span>
             </div>
-            <div className="flex flex-col items-center gap-1">
-              <span className="lexend text-2xl font-black text-on-surface-variant">—</span>
+            <div className="flex flex-col items-center gap-1 pt-2 px-1">
+              <span className="lexend text-2xl font-black text-on-surface-variant leading-none">—</span>
               <span className="text-[10px] text-on-surface-variant uppercase tracking-widest">de {needed}</span>
             </div>
-            <div className="flex flex-col items-center gap-1 flex-1">
-              <span className="lexend text-5xl font-black text-secondary">{theirWins}</span>
-              <span className="lexend text-xs font-bold text-on-surface truncate max-w-full text-center">{visitingTeam}</span>
+            <div className="flex flex-col items-center gap-1 min-w-0">
+              <span className="lexend text-5xl font-black text-secondary leading-none">{theirWins}</span>
+              <span className="lexend text-[11px] sm:text-xs font-bold text-on-surface break-words leading-tight text-center mt-1">{visitingTeam}</span>
             </div>
           </div>
           {/* Progress bar */}
@@ -156,69 +156,70 @@ function LiveCourtRow({ court, myTeamName, visitingTeam }) {
 
 
   return (
-    <div className={`w-full bg-surface-container-high rounded-2xl p-5 border transition-colors min-h-[170px] ${
+    <div className={`w-full bg-surface-container-high rounded-2xl p-4 sm:p-5 border transition-colors flex flex-col gap-3 ${
       won  ? 'border-primary/30 bg-primary/5'
            : lost ? 'border-error/20 bg-error/5'
            : 'border-white/5'
     }`}>
-      {/* Title + D/S badge */}
-      <div className="flex items-center gap-2 mb-3">
-        <span className="lexend font-bold text-sm text-on-surface">{court.label}</span>
-        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-          isDoubles ? 'bg-team/10 text-team/70' : 'bg-secondary/10 text-secondary/70'
-        }`}>
-          {isDoubles ? 'D' : 'S'}
-        </span>
-      </div>
-
-      {/* Center content grid */}
-      <div className="grid items-center content-center min-h-[110px] gap-y-3" style={{ gridTemplateColumns: '1fr auto' }}>
-        {/* Row 1: Player names (left) + Status pill (right) */}
-        <div>
-          {players.length > 0 ? (
-            <div className="flex flex-col gap-0.5 pr-2">
-              {players.map((name) => (
-                <span key={name} className="player-name text-sm truncate leading-snug">{name}</span>
-              ))}
-            </div>
-          ) : (
-            <p className="player-name text-sm truncate leading-snug">—</p>
-          )}
+      {/* Row 1: Title + D/S badge (left) + Status pill (right) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="lexend font-bold text-sm text-on-surface truncate">{court.label}</span>
+          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
+            isDoubles ? 'bg-team/10 text-team/70' : 'bg-secondary/10 text-secondary/70'
+          }`}>
+            {isDoubles ? 'D' : 'S'}
+          </span>
         </div>
 
-        <div className="flex flex-col items-end gap-1">
+        <div className="shrink-0">
           {won && (
-            <span className="text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-primary/10 text-primary">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-primary/10 text-primary">
               GANADO
             </span>
           )}
           {lost && (
-            <span className="text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-error/10 text-error">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-error/10 text-error">
               PERDIDO
             </span>
           )}
           {inProgress && (
-            <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-secondary/15 text-secondary">
+            <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-secondary/15 text-secondary">
               <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
               EN CURSO
             </span>
           )}
           {pending && (
-            <span className="text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant/60">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant/60">
               Pendiente
             </span>
           )}
         </div>
+      </div>
 
-        {/* Row 2: Score expanded — full width, centered */}
-        {court.matchState && (
-          <div className="col-span-2 flex justify-center">
-            <div className="bg-primary/5 rounded-xl px-3 py-1.5 border border-primary/10 w-full flex justify-center">
-              <ScoreDisplay matchState={court.matchState} status={won ? 'won' : lost ? 'lost' : 'inProgress'} />
-            </div>
-          </div>
+      {/* Row 2: Player names vs visiting team */}
+      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug">
+        {players.length > 0 ? (
+          <span className="player-name text-sm font-bold text-white">
+            {players.join(' / ')}
+          </span>
+        ) : (
+          <span className="player-name text-sm text-on-surface-variant/60">—</span>
+        )}
+        {visitingTeam && (
+          <>
+            <span className="text-[11px] font-medium text-on-surface-variant/60">vs</span>
+            <span className="lexend text-xs font-semibold text-secondary/90">{visitingTeam}</span>
+          </>
         )}
       </div>
+
+      {/* Row 3: Score expanded — full width */}
+      {court.matchState && (
+        <div className="bg-primary/5 rounded-xl p-1.5 border border-primary/10 w-full">
+          <ScoreDisplay matchState={court.matchState} status={won ? 'won' : lost ? 'lost' : 'inProgress'} />
+        </div>
+      )}
     </div>
   );
 }

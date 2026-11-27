@@ -146,7 +146,7 @@ export function useJornada(id) {
       });
       const allCourtsFinished = updatedCourts.every(c => c.winner != null);
       const statusPatch = preserveFinished
-        ? { status: 'finished' }
+        ? { status: data.status || (allCourtsFinished ? 'finished' : 'active') }
         : { status: allCourtsFinished ? 'finished' : 'active' };
       transaction.set(ref, { ...data, courts: updatedCourts, ...statusPatch });
     });

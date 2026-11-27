@@ -8,8 +8,11 @@ import { useJornada } from '../hooks/useJornadas';
 export default function Jornada() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { jornada, finishJornada } = useJornada(id);
+  const { jornada, updateCourt, finishJornada } = useJornada(id);
   const [copied, setCopied] = useState(false);
+  const [editingCourt, setEditingCourt] = useState(null);
+  const [editPlayers, setEditPlayers] = useState([]);
+  const [savingPlayers, setSavingPlayers] = useState(false);
 
   // Loading state while Firestore responds
   if (jornada === undefined) {
@@ -78,6 +81,28 @@ export default function Jornada() {
     });
   };
 
+  const handleOpenEditPlayers = (court) => {
+    const slots = court.type === 'doubles' ? 2 : 1;
+    const current = Array.from({ length: slots }, (_, i) => court.myPlayers?.[i] || '');
+    setEditPlayers(current);
+    setEditingCourt(court);
+  };
+
+  const handleSavePlayers = async (e) => {
+    e.preventDefault();
+    if (!editingCourt || savingPlayers) return;
+    setSavingPlayers(true);
+    try {
+      await updateCourt(
+        editingCourt.id,
+        { myPlayers: editPlayers.map(n => n.trim()) }
+      );
+      setEditingCourt(null);
+    } finally {
+      setSavingPlayers(false);
+    }
+  };
+
   const handleNewJornada = async () => {
     await finishJornada();
     navigate('/nueva-jornada');
@@ -135,21 +160,21 @@ export default function Jornada() {
           <p className="lexend text-[10px] font-bold uppercase tracking-widest text-on-primary-container/80 mb-3 text-center">
             Marcador de Jornada
           </p>
-          <div className="flex items-center justify-center gap-6">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
             {/* My team */}
-            <div className="flex flex-col items-center gap-1 flex-1">
-              <span className="lexend text-5xl font-black text-team">{myWins}</span>
-              <span className="lexend text-xs font-bold text-on-surface truncate max-w-full text-center">{myTeam.name}</span>
+            <div className="flex flex-col items-center gap-1 min-w-0">
+              <span className="lexend text-5xl font-black text-team leading-none">{myWins}</span>
+              <span className="lexend text-[11px] sm:text-xs font-bold text-on-surface break-words leading-tight text-center mt-1">{myTeam.name}</span>
             </div>
             {/* Divider */}
-            <div className="flex flex-col items-center gap-1">
-              <span className="lexend text-2xl font-black text-on-primary-container/50">—</span>
+            <div className="flex flex-col items-center gap-1 pt-2 px-1">
+              <span className="lexend text-2xl font-black text-on-primary-container/50 leading-none">—</span>
               <span className="text-[10px] text-on-primary-container/60 uppercase tracking-widest">de {needed}</span>
             </div>
             {/* Visiting */}
-            <div className="flex flex-col items-center gap-1 flex-1">
-              <span className="lexend text-5xl font-black text-secondary">{theirWins}</span>
-              <span className="lexend text-xs font-bold text-on-surface truncate max-w-full text-center">{visitingTeam}</span>
+            <div className="flex flex-col items-center gap-1 min-w-0">
+              <span className="lexend text-5xl font-black text-secondary leading-none">{theirWins}</span>
+              <span className="lexend text-[11px] sm:text-xs font-bold text-on-surface break-words leading-tight text-center mt-1">{visitingTeam}</span>
             </div>
           </div>
           {/* Progress */}
@@ -206,10 +231,74 @@ export default function Jornada() {
               myTeamName={myTeam.name}
               visitingTeam={visitingTeam}
               onTap={() => handleCourtTap(court)}
+              onEditPlayers={() => handleOpenEditPlayers(court)}
             />
           ))}
         </div>
       </main>
+
+      {editingCourt && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <form
+            onSubmit={handleSavePlayers}
+            className="w-full max-w-md bg-surface-container-high border border-white/10 rounded-3xl p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="lexend text-[10px] font-bold uppercase tracking-widest text-primary">
+                  Editar jugadores
+                </p>
+                <h3 className="lexend text-lg font-black text-white">{editingCourt.label}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCourt(null)}
+                className="p-2 rounded-full bg-white/5 text-on-surface-variant hover:text-white"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {editPlayers.map((playerName, idx) => (
+                <div key={idx}>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
+                    Jugador {idx + 1}
+                  </label>
+                  <input
+                    type="text"
+                    value={playerName}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditPlayers(prev => prev.map((p, i) => (i === idx ? val : p)));
+                    }}
+                    placeholder={`Nombre del jugador ${idx + 1}`}
+                    className="w-full bg-surface-container-low border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary"
+                    autoFocus={idx === 0}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingCourt(null)}
+                className="flex-1 py-2.5 rounded-xl bg-surface-container-low text-on-surface-variant lexend font-bold text-sm"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={savingPlayers}
+                className="flex-1 py-2.5 rounded-xl bg-primary text-background lexend font-bold text-sm disabled:opacity-60"
+              >
+                {savingPlayers ? 'Guardando...' : 'Guardar'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <BottomNav />
     </div>
@@ -252,7 +341,7 @@ function buildShareText(jornada) {
   return lines.filter(l => l !== null).join('\n');
 }
 
-function CourtRow({ court, onTap }) {
+function CourtRow({ court, visitingTeam, onTap, onEditPlayers }) {
   const isDoubles = court.type === 'doubles';
   const matchIsOver = !!court.matchState?.isMatchOver;
   const mySetsWon   = court.matchState?.setsWon?.[0] ?? 0;
@@ -267,9 +356,17 @@ function CourtRow({ court, onTap }) {
 
 
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onTap}
-      className={`w-full text-left bg-surface-container-high rounded-2xl p-5 border transition-all active:scale-[0.98] hover:border-white/15 relative min-h-[170px] ${
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onTap();
+        }
+      }}
+      className={`w-full text-left bg-surface-container-high rounded-2xl p-4 sm:p-5 border transition-all active:scale-[0.98] hover:border-white/15 flex flex-col gap-3 cursor-pointer ${
         won
           ? 'border-primary/30 bg-primary/5'
           : lost
@@ -277,80 +374,98 @@ function CourtRow({ court, onTap }) {
             : 'border-white/5'
       }`}
     >
-      {/* Title + D/S badge — top-left corner */}
-      <div className="absolute top-5 left-5 flex items-center gap-2">
-        <span className="lexend font-bold text-sm text-on-surface">{court.label}</span>
-        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-          isDoubles ? 'bg-team/10 text-team/70' : 'bg-secondary/10 text-secondary/70'
-        }`}>
-          {isDoubles ? 'D' : 'S'}
-        </span>
-      </div>
-
-      {/* Edit / chevron — bottom-right corner */}
-      <div className="absolute bottom-5 right-5">
-        {(hasResult || inProgress) && (
-          <span className={`w-11 h-11 flex items-center justify-center rounded-xl ${
-            won ? 'text-team/50' : lost ? 'text-team/50' : 'text-secondary/50'
+      {/* Row 1: Title + D/S badge (left) + Status pill (right) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="lexend font-bold text-sm text-on-surface truncate">{court.label}</span>
+          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
+            isDoubles ? 'bg-team/10 text-team/70' : 'bg-secondary/10 text-secondary/70'
           }`}>
-            <span className="material-symbols-outlined text-base">edit</span>
+            {isDoubles ? 'D' : 'S'}
           </span>
-        )}
-        {pending && (
-          <span className="material-symbols-outlined text-on-surface-variant w-11 h-11 flex items-center justify-center">
-            chevron_right
-          </span>
-        )}
-      </div>
-
-      {/* Center content grid */}
-      <div className="grid items-center content-center min-h-[110px] gap-y-3" style={{ gridTemplateColumns: '1fr auto' }}>
-        {/* Row 1: Player names (left) + Status pill (right) */}
-        <div>
-          {players.length > 0 ? (
-            <div className="flex flex-col gap-0.5 pr-2">
-              {players.map((name) => (
-                <span key={name} className="player-name text-sm truncate leading-snug">{name}</span>
-              ))}
-            </div>
-          ) : (
-            <p className="player-name text-sm truncate leading-snug">—</p>
-          )}
         </div>
 
-        <div className="flex flex-col items-end gap-1">
+        <div className="shrink-0">
           {won && (
-            <span className="text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-primary/10 text-primary">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-primary/10 text-primary">
               GANADO
             </span>
           )}
           {lost && (
-            <span className="text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-error/10 text-error">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-error/10 text-error">
               PERDIDO
             </span>
           )}
           {inProgress && (
-            <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-secondary/15 text-secondary">
+            <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-secondary/15 text-secondary">
               <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
               EN CURSO
             </span>
           )}
           {pending && (
-            <span className="text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant/60">
+            <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant/60">
               Pendiente
             </span>
           )}
         </div>
+      </div>
 
-        {/* Row 2: Score expanded — full width, centered */}
-        {court.matchState && (
-          <div className="col-span-2 flex justify-center">
-            <div className="bg-primary/5 rounded-xl px-3 py-1.5 border border-primary/10 w-full flex justify-center">
-              <ScoreDisplay matchState={court.matchState} status={won ? 'won' : lost ? 'lost' : 'inProgress'} />
-            </div>
-          </div>
+      {/* Row 2: Player names vs visiting team */}
+      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug">
+        {players.length > 0 ? (
+          <span className="player-name text-sm font-bold text-white">
+            {players.join(' / ')}
+          </span>
+        ) : (
+          <span className="player-name text-sm text-on-surface-variant/60">—</span>
+        )}
+        {visitingTeam && (
+          <>
+            <span className="text-[11px] font-medium text-on-surface-variant/60">vs</span>
+            <span className="lexend text-xs font-semibold text-secondary/90">{visitingTeam}</span>
+          </>
         )}
       </div>
-    </button>
+
+      {/* Row 3: Score expanded — full width */}
+      {court.matchState && (
+        <div className="bg-primary/5 rounded-xl p-1.5 border border-primary/10 w-full">
+          <ScoreDisplay matchState={court.matchState} status={won ? 'won' : lost ? 'lost' : 'inProgress'} />
+        </div>
+      )}
+
+      {/* Row 4: Bottom action bar */}
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditPlayers();
+          }}
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-primary transition-colors"
+        >
+          <span className="material-symbols-outlined text-sm leading-none">edit</span>
+          <span>Editar jugadores</span>
+        </button>
+
+        {hasResult || inProgress ? (
+          <span className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${
+            won
+              ? 'bg-primary/10 text-primary'
+              : lost
+                ? 'bg-error/10 text-error'
+                : 'bg-secondary/10 text-secondary'
+          }`}>
+            <span className="material-symbols-outlined text-sm leading-none">edit</span>
+            <span>Editar score</span>
+          </span>
+        ) : (
+          <span className="flex items-center gap-0.5 px-2 py-1.5 text-[11px] font-semibold text-on-surface-variant">
+            <span>Iniciar score</span>
+            <span className="material-symbols-outlined text-base leading-none">chevron_right</span>
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
