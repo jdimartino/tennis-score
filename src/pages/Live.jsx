@@ -2,10 +2,13 @@ import { useParams } from 'react-router-dom';
 import ScoreDisplay from '../components/ScoreDisplay';
 import { useJornada } from '../hooks/useJornadas';
 import { getJornadaWinner } from '../hooks/useLocalTeams';
+import { useViewerPresence } from '../hooks/useViewerPresence';
 
 export default function Live() {
   const { id } = useParams();
   const { jornada } = useJornada(id);
+  const jornadaIsOpen = Boolean(jornada) && jornada.status !== 'finished' && !getJornadaWinner(jornada.courts || []);
+  const { viewerCount } = useViewerPresence(id, jornadaIsOpen);
 
   if (jornada === undefined) {
     return (
@@ -44,16 +47,24 @@ export default function Live() {
           <span className="material-symbols-outlined text-primary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>sports_tennis</span>
           <span className="lexend text-sm font-black text-white tracking-tight">Tennis Score JDM</span>
         </div>
-        {isLive ? (
-          <div className="flex items-center gap-1.5 bg-error/15 border border-error/30 rounded-full px-3 py-1">
-            <span className="w-2 h-2 rounded-full bg-error animate-pulse" />
-            <span className="lexend text-[10px] font-black uppercase tracking-widest text-error">En Vivo</span>
-          </div>
-        ) : (
-          <span className="lexend text-[10px] font-bold uppercase tracking-widest text-on-surface-variant px-3 py-1 bg-white/5 rounded-full">
-            Finalizado
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {isLive ? (
+            <div className="flex items-center gap-1.5 bg-error/15 border border-error/30 rounded-full px-3 py-1">
+              <span className="w-2 h-2 rounded-full bg-error animate-pulse" />
+              <span className="lexend text-[10px] font-black uppercase tracking-widest text-error">En Vivo</span>
+            </div>
+          ) : (
+            <span className="lexend text-[10px] font-bold uppercase tracking-widest text-on-surface-variant px-3 py-1 bg-white/5 rounded-full">
+              Finalizado
+            </span>
+          )}
+          {viewerCount > 0 && (
+            <span className="flex items-center gap-1 lexend text-[10px] font-bold text-on-surface-variant bg-white/5 border border-white/10 rounded-full px-2.5 py-1">
+              <span className="material-symbols-outlined text-xs leading-none">visibility</span>
+              {viewerCount} viendo
+            </span>
+          )}
+        </div>
       </div>
 
       <main className="px-5 flex flex-col gap-4">
