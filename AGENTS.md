@@ -71,3 +71,46 @@
 ## 5. Estado actual y continuidad
 
 - **Estado:** Aplicación funcional en local (`npm run dev`) y desplegada en `https://tennis-score-jdm.web.app`.
+
+## Autorización por niveles (0–6)
+
+El nivel predeterminado es **0**. Confirma el alcance autorizado antes de
+actuar. La autorización explícita para una acción no se extiende a otras
+acciones, repositorios, ambientes ni despliegues.
+
+| Nivel | Alcance |
+| --- | --- |
+| 0 | Investigación de solo lectura: inventario, estado y diagnóstico sin escrituras. |
+| 1 | Ediciones locales y reversibles dentro del alcance autorizado. |
+| 2 | Verificación local o en el entorno autorizado: dependencias, lint, pruebas y builds. |
+| 3 | Preparar y crear commits con aprobación explícita; agregar solo archivos autorizados. |
+| 4 | Hacer push con aprobación explícita para repositorio, remoto y rama; nunca forzar. |
+| 5 | Desplegar Hosting con aprobación explícita para el proyecto y el sitio. |
+| 6 | Desplegar Functions o cambiar reglas/índices compartidos de Firestore. Cada cambio o despliegue requiere aprobación explícita y alcance propio. |
+
+Los despliegues se limitan al recurso aprobado. Antes de operar en otro
+equipo, confirma el servidor, la ruta y las operaciones autorizadas.
+
+### Stop-loss de dos intentos
+
+Realiza como máximo dos intentos por comando u operación. Si el primero
+falla, revisa la causa antes de repetir. Si el segundo falla, o existe un
+bloqueo que impide seguir dentro del alcance, detente y reporta el comando,
+el error y el estado resultante. Omite valores de credenciales del reporte.
+
+### Bitácora
+
+[bitacora.md](bitacora.md) es el historial cronológico del proyecto. Agrega
+entradas fechadas al final con el cambio, su referencia y la verificación
+realizada. Conserva todas las entradas anteriores; registra correcciones y
+resultados pendientes mediante nuevas entradas.
+
+## Entorno Debian `servidor`
+
+- Checkout: `/home/jdimartino/proyectos/tennis-score`.
+- Debian 13 x86_64. Carga nvm y selecciona Node v24.24.0.
+- Instala las dependencias con `npm ci`. Antes de cualquier despliegue de
+  Hosting, exige que `npm run lint` y `npm run build` pasen y verifica
+  `dist/`. El destino de Hosting es `tennis-score-jdm`.
+- Mantén `firebase.json` sin bloque `firestore`. Las reglas e índices de
+  `torneos-tenis-jdm` son responsabilidad exclusiva de `torneo-colores`.
